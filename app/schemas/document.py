@@ -1,0 +1,1 @@
+"""Document schemas for Task 1."""

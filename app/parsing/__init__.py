@@ -1,0 +1,1 @@
+"""PDF parsing helpers for Task 1."""

@@ -1,0 +1,1 @@
+"""Document routes will be added in the next Task 1 commit."""
