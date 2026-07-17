@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, Field
+
+
+class DocumentIngestRequest(BaseModel):
+    """Request body for document ingestion."""
+
+    filename: str
 
 
 class NodeSchema(BaseModel):
@@ -25,6 +30,16 @@ class NodeSchema(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class DocumentVersionListItem(BaseModel):
+    """Lightweight document version listing item."""
+
+    id: int
+    version_number: int
+    ingested_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class DocumentVersionSchema(BaseModel):
     """Pydantic schema for DocumentVersion."""
     
@@ -41,7 +56,7 @@ class DocumentVersionSchema(BaseModel):
 
 class IngestionResponse(BaseModel):
     """Response schema for document ingestion."""
-    
+
     document_version: DocumentVersionSchema
     total_node_count: int
     root_node_count: int
