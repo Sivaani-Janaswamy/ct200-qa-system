@@ -12,7 +12,7 @@ from app.models.document import DocumentVersion, Node
 from app.parsing.heading_detect import classify_headings
 from app.parsing.pdf_extract import extract_pdf
 from app.parsing.tree_builder import Node as ParserNode, build_tree
-from utils.hashing import content_hash
+from app.utils.hashing import content_hash
 
 if TYPE_CHECKING:
     from app.schemas.document import IngestionResponse

@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-import pymupdf
 import pdfplumber
 
 from app.parsing.heading_detect import ClassifiedBlock
@@ -34,8 +33,6 @@ def build_tree(
 	Returns:
 		list of root-level Nodes (those with parent=None)
 	"""
-	# Track all nodes for parent lookup
-	all_nodes: list[Node] = []
 	root_nodes: list[Node] = []
 	
 	# Stack to track current hierarchy path (shallowest to deepest)
@@ -96,7 +93,6 @@ def build_tree(
 			else:
 				root_nodes.append(node)
 			
-			all_nodes.append(node)
 		else:
 			# Body text - accumulate for current heading
 			current_body_parts.append(block.text)
@@ -190,23 +186,6 @@ def _find_last_heading_on_page(nodes: list[Node], page_number: int) -> Node | No
 	return page_nodes[-1]
 
 
-def _find_node_for_page(nodes: list[Node], page_number: int) -> Node | None:
-	"""Find the most appropriate node to attach content from a given page.
-	
-	Prefer nodes on the same page, choosing the deepest (most specific) one.
-	"""
-	candidates = [node for node in nodes if node.page_number == page_number]
-	
-	if not candidates:
-		# No node on this page, find the last node before this page
-		all_nodes = _flatten_nodes(nodes)
-		before_page = [n for n in all_nodes if n.page_number < page_number]
-		return before_page[-1] if before_page else None
-	
-	# Return the deepest node (highest level number)
-	return max(candidates, key=lambda n: n.level)
-
-
 def _flatten_nodes(nodes: list[Node]) -> list[Node]:
 	"""Flatten tree into a list of all nodes in document order."""
 	result = []
@@ -214,17 +193,3 @@ def _flatten_nodes(nodes: list[Node]) -> list[Node]:
 		result.append(node)
 		result.extend(_flatten_nodes(node.children))
 	return result
-
-
-def print_tree(nodes: list[Node], indent: int = 0) -> None:
-	"""Print tree structure for debugging."""
-	for node in nodes:
-		prefix = "  " * indent
-		parent_info = f" (parent: {node.parent_id})" if node.parent_id else ""
-		print(f"{prefix}- [{node.level}] {node.heading}{parent_info} (page {node.page_number})")
-		if node.body_text:
-			body_preview = node.body_text[:50].replace("\n", " ")
-			print(f"{prefix}  Body: {body_preview}...")
-		if node.tables:
-			print(f"{prefix}  Tables: {len(node.tables)} table(s)")
-		print_tree(node.children, indent + 1)
