@@ -1,1 +1,47 @@
 """Document schemas for Task 1."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class NodeSchema(BaseModel):
+    """Pydantic schema for Node."""
+    
+    id: int
+    document_version_id: int
+    parent_id: int | None = None
+    heading: str
+    level: int
+    order_index: int
+    body_text: str | None = None
+    content_hash: str
+    path: str | None = None
+    children: list[NodeSchema] = Field(default_factory=list)
+    
+    model_config = {"from_attributes": True}
+
+
+class DocumentVersionSchema(BaseModel):
+    """Pydantic schema for DocumentVersion."""
+    
+    id: int
+    document_slug: str
+    version_number: int
+    source_filename: str
+    ingested_at: datetime
+    raw_text: str | None = None
+    nodes: list[NodeSchema] = Field(default_factory=list)
+    
+    model_config = {"from_attributes": True}
+
+
+class IngestionResponse(BaseModel):
+    """Response schema for document ingestion."""
+    
+    document_version: DocumentVersionSchema
+    total_node_count: int
+    root_node_count: int
