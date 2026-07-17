@@ -60,3 +60,27 @@ class IngestionResponse(BaseModel):
     document_version: DocumentVersionSchema
     total_node_count: int
     root_node_count: int
+
+
+class SearchResultSchema(BaseModel):
+    """Result item for document search."""
+
+    id: int
+    document_version_id: int
+    parent_id: int | None = None
+    heading: str
+    level: int
+    order_index: int
+    body_text: str | None = None
+    content_hash: str
+    path: str | None = None
+    snippet: str
+
+
+class DocumentSearchResponse(BaseModel):
+    """Response schema for search across a document version."""
+
+    document_slug: str
+    version_number: int
+    query: str
+    results: list[SearchResultSchema] = Field(default_factory=list)

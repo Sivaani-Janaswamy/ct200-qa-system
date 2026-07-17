@@ -16,3 +16,14 @@ The PDF pipeline depends on system packages that are not pip-installable:
 - `poppler-utils`
 
 These are documented here so later Task 1 parsing work can fail gracefully if they are missing.
+
+## Runtime config
+
+Configuration comes from `.env` via `app/config.py`.
+
+- `DATABASE_URL`
+- `DATA_DIR`
+- `LLM_PROVIDER`
+- `LLM_API_KEY`
+
+Task 5/7 generation records are stored as JSON files under `storage/generations/`.
